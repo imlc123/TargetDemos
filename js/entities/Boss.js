@@ -2,6 +2,7 @@ import { TUNING, FONT } from '../config.js';
 import { LINES, pick } from '../data/lines.js';
 import { facingFor, PHONE_AT } from '../art/sprites.js';
 import { Sfx } from '../systems/Sfx.js';
+import { Music } from '../systems/Music.js';
 
 const rand = Phaser.Math.FloatBetween;
 const PHASE_NAMES = ['GRINDSET', 'INFLUENCER', 'DOOM'];
@@ -88,6 +89,9 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
     const C = TUNING.boss;
     const s = this.scene;
     this.mode = 'shielded';
+    Music.setSection(`p${this.phase}`);
+    Music.setShield(true);
+    if (this.phase > 0) Music.stinger('phase');
     this.freed = 0;
     this.need = C.need[this.phase];
     this.spawnT = C.spawnEvery[this.phase];
@@ -103,10 +107,10 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
     s.cameras.main.flash(200, 255, 63, 180);
     // the first wave: the people you freed, pulled back in
     const wave = s.level.waves[this.phase];
-    const first = this.need + 1;
+    const first = this.need;
     for (let i = 0; i < first; i++) {
-      const who = wave.who[i];
-      s.time.delayedCall(400 + i * 450, () => s.spawnMinion(wave.type, who));
+      const [type, who] = wave.who[i % wave.who.length];
+      s.time.delayedCall(400 + i * 450, () => s.spawnMinion(type, who));
     }
     this.summonPose = 1.6;
     s.time.delayedCall(1800, () => this.mode === 'shielded' && this.say(pick(LINES.boss.summon), 2.4));
@@ -123,6 +127,8 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
     const s = this.scene;
     this.mode = 'open';
     this.openT = TUNING.boss.openTime;
+    Music.setShield(false);
+    Music.stinger('open');
     s.fx.shard.explode(24, this.x, this.y - 30);
     s.fx.sparkle.explode(10, this.x, this.y - 30);
     s.popText(this.x, this.y - 70, 'SHIELD DOWN!', '#9fffc0');
@@ -134,13 +140,14 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
   regrowShield() {
     const s = this.scene;
     this.mode = 'shielded';
+    Music.setShield(true);
     this.need = this.freed + TUNING.boss.regrowNeed;
     this.stunT = 0;
     s.popText(this.x, this.y - 70, 'SHIELD BACK UP', '#ff9fd8');
     this.say(pick(LINES.boss.shield), 2.2);
     Sfx.play('onboard');
     const wave = s.level.waves[this.phase];
-    for (let i = 0; i < TUNING.boss.regrowNeed; i++) s.time.delayedCall(300 + i * 500, () => s.spawnMinion(wave.type, null));
+    for (let i = 0; i < TUNING.boss.regrowNeed; i++) s.time.delayedCall(300 + i * 500, () => s.spawnMinion(pick(wave.extras), null));
   }
 
   isVulnerableTo(dx, dy) {
@@ -199,6 +206,7 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
     const s = this.scene;
     this.mode = 'hurt';
     this.cracks++;
+    Music.setIntensity(this.cracks / 3);
     this.phone.setTexture(`boss_phone_${Math.min(3, this.cracks)}`);
     s.cameras.main.shake(400, 0.01);
     s.cameras.main.flash(180, 255, 255, 255);
@@ -261,7 +269,7 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
         if (this.spawnT <= 0) {
           this.spawnT = C.spawnEvery[this.phase];
           if (locked < C.maxLocked[this.phase]) {
-            s.spawnMinion(s.level.waves[this.phase].type, null);
+            s.spawnMinion(pick(s.level.waves[this.phase].extras), null);
             this.summonPose = 1;
           }
         }

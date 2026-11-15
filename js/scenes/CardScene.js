@@ -3,6 +3,8 @@ import { Sfx } from '../systems/Sfx.js';
 import { makeButton } from '../ui/button.js';
 import { heroKey } from '../art/sprites.js';
 import { Hero } from '../systems/Hero.js';
+import { Music } from '../systems/Music.js';
+import { Save } from '../systems/Save.js';
 
 const ACCENTS = { intro: 0x3fe8ff, clear: 0x7bd36a, win: 0xffe066, fail: 0xff3fb4, pause: 0x8a5cff };
 
@@ -25,6 +27,14 @@ export class CardScene extends Phaser.Scene {
     const panel = this.add.container(W / 2, H / 2);
     const box = this.add.rectangle(0, 0, 760, 440, 0x1a1428, 0.97).setStrokeStyle(4, accent);
     panel.add(box);
+    // a generated illustration of the place, shown behind the card text
+    if (data.art && this.textures.exists(data.art)) {
+      panel.add(this.add.image(0, 0, data.art).setDisplaySize(752, 432));
+      const shade = this.add.graphics();
+      shade.fillStyle(0x1a1428, 0.55).fillRect(-376, -216, 752, 432);
+      shade.fillStyle(0x1a1428, 0.35).fillRect(-376, -40, 752, 256);
+      panel.add(shade);
+    }
 
     let y = -190;
     if (data.subtitle) {
@@ -50,6 +60,18 @@ export class CardScene extends Phaser.Scene {
         })
         .setOrigin(0.5, 0),
     );
+
+    // the pause card can switch the music on or off
+    if (data.kind === 'pause') {
+      const label = () => (Music.on ? 'MUSIC: ON' : 'MUSIC: OFF');
+      const b = makeButton(this, 0, 112, label(), () => {
+        const on = !Music.on;
+        Music.setMusicOn(on);
+        Save.setMusicOff(!on);
+        b.label.setText(label());
+      }, { w: 200, h: 40, size: 11, color: 0x8a5cff });
+      panel.add(b);
+    }
 
     const n = this.buttons.length;
     const bw = n > 2 ? 200 : 240;
