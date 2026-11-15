@@ -7,6 +7,7 @@ import { START_LEVEL, DEBUG, GALLERY } from '../config.js';
 import { Save } from '../systems/Save.js';
 import { Sfx } from '../systems/Sfx.js';
 import { Hero } from '../systems/Hero.js';
+import { Music } from '../systems/Music.js';
 
 export class BootScene extends Phaser.Scene {
   constructor() {
@@ -44,6 +45,12 @@ export class BootScene extends Phaser.Scene {
     this.registry.set('touch', { x: 0, y: 0, action: false });
     const save = Save.load();
     Sfx.setMuted(save.muted);
+    Music.init(() => Sfx.audio(), { on: !save.musicOff, mute: save.muted });
+    Sfx.onMuteChange = (m) => Music.setMuted(m);
+    // browsers only allow sound after a tap or key press
+    const unlock = () => Sfx.unlock();
+    window.addEventListener('pointerdown', unlock, { passive: true });
+    window.addEventListener('keydown', unlock);
 
     if (GALLERY) this.scene.start('Gallery');
     else if (DEBUG && START_LEVEL !== null) this.scene.start('Game', { level: START_LEVEL });

@@ -8,7 +8,7 @@ const OLD_TO_NEW = [0, 1, 3, 5];
 let cache = null;
 
 function defaults() {
-  return { version: 2, unlocked: 1, cleared: Array(LEVEL_COUNT).fill(false), muted: false, hero: null, seenIntro: false };
+  return { version: 2, unlocked: 1, cleared: Array(LEVEL_COUNT).fill(false), muted: false, musicOff: false, hero: null, seenIntro: false };
 }
 
 export const Save = {
@@ -31,6 +31,7 @@ export const Save = {
           cache.unlocked = Math.max(1, Math.min(OLD_TO_NEW[oldUnlocked - 1] + 1, firstOpen + 1));
         }
         cache.muted = !!d.muted;
+        cache.musicOff = !!d.musicOff;
         cache.seenIntro = !!d.seenIntro;
         if (d.hero && typeof d.hero.name === 'string') {
           cache.hero = {
@@ -61,6 +62,10 @@ export const Save = {
   },
   setMuted(m) {
     this.load().muted = m;
+    this.write();
+  },
+  setMusicOff(off) {
+    this.load().musicOff = off;
     this.write();
   },
   setHero(hero) {

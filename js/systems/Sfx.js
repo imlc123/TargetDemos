@@ -138,6 +138,11 @@ export const Sfx = {
   setMuted(m) {
     muted = m;
     if (m) stopRain(0.1);
+    if (Sfx.onMuteChange) Sfx.onMuteChange(m);
+  },
+  // the shared audio context and output, used by the music player
+  audio() {
+    return { ctx, master };
   },
   rain(on) {
     if (!ctx || ctx.state !== 'running') return;

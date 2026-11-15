@@ -19,6 +19,7 @@ import { NPC } from '../entities/NPC.js';
 import { CHARACTERS } from '../data/characters.js';
 import { Save } from '../systems/Save.js';
 import { Sfx } from '../systems/Sfx.js';
+import { Music } from '../systems/Music.js';
 
 const NPC_CLASSES = { bro: GrindsetBro, influencer: Influencer, doom: DoomScroller, hottake: HotTakePoster, podcast: PodcastGuru };
 
@@ -97,6 +98,12 @@ export class GameScene extends Phaser.Scene {
     this.buildAmbient();
     this.buildCalm();
 
+    // the level's track: muffled and sparse until people are freed
+    Music.play(this.level.id);
+    Music.setIntensity(this.boss ? this.boss.cracks / 3 : 0);
+    if (this.boss) { Music.setSection(`p${this.bossPhase}`); Music.setShield(true); }
+    this.events.once('shutdown', () => Music.setPaused(false));
+
     // ground-level graphics
     this.coneGfx = this.add.graphics().setDepth(3.5);
     this.reticle = this.add.image(0, 0, 'reticle').setDepth(4100).setVisible(false);
@@ -115,6 +122,7 @@ export class GameScene extends Phaser.Scene {
     // input
     this.keys = this.input.keyboard.addKeys('ESC,P,N,K,B');
     this.events.on('resume', () => {
+      Music.setPaused(false);
       this.input.keyboard.resetKeys();
       const t = this.registry.get('touch');
       if (t) t.action = false;
@@ -606,6 +614,7 @@ export class GameScene extends Phaser.Scene {
   onNpcFreed(npc) {
     this.freedCount++;
     for (const prop of this.props) if (prop.link === npc) prop.transform();
+    if (!this.boss && this.total) Music.setIntensity(this.freedCount / this.total);
     if (this.boss) {
       this.boss.onMinionFreed(npc);
       return;
@@ -629,7 +638,7 @@ export class GameScene extends Phaser.Scene {
     if (this.ending) return;
     this.ending = true;
     Save.clearLevel(this.levelIndex);
-    Sfx.play('clear');
+    if (!this.level.finale && !Music.stinger('clear')) Sfx.play('clear');
     this.props.forEach((p) => p.type !== 'eye' && p.transform(true));
     const last = this.levelIndex >= LEVELS.length - 1;
     if (this.level.finale) {
@@ -691,6 +700,7 @@ export class GameScene extends Phaser.Scene {
     this.headlines.forEach((h) => h.die());
     if (this.boss) this.boss.mode = 'intro';
     Sfx.play('onboard');
+    Music.stinger('fail');
     this.cameras.main.flash(250, 255, 63, 180);
     this.time.delayedCall(900, () =>
       this.showCard({
@@ -702,6 +712,8 @@ export class GameScene extends Phaser.Scene {
   }
 
   showCard(cfg) {
+    // cards (pause, intro, results) muffle the music
+    if (cfg.kind !== 'win') Music.setPaused(true);
     this.scene.launch('Card', cfg);
     this.scene.bringToTop('Card');
     this.scene.pause();
@@ -769,6 +781,8 @@ export class GameScene extends Phaser.Scene {
     boss.destroyAll();
     this.boss = null;
     this.bossDefeated = true;
+    // silence, then the motif in major
+    Music.stinger('ending', { stopAfter: true });
     // Dale, just a person again
     const person = { id: 'dale', name: 'Dale', kind: 'doom', convo: CHARACTERS.dale, tex: 'ch_dale', portrait: 'pt_dale' };
     const dale = new NPC(this, x, y, 'doom', person);

@@ -3,6 +3,7 @@ import { LEVELS } from '../data/levels.js';
 import { Save } from '../systems/Save.js';
 import { Sfx } from '../systems/Sfx.js';
 import { Hero } from '../systems/Hero.js';
+import { Music } from '../systems/Music.js';
 import { buildHero, heroKey } from '../art/sprites.js';
 import { makeButton } from '../ui/button.js';
 
@@ -63,6 +64,13 @@ export class MenuScene extends Phaser.Scene {
     }
 
     this.muteBtn = makeButton(this, W - 90, 30, this.muteLabel(), () => this.toggleMute(), { w: 150, h: 38, size: 10, color: 0x8a5cff });
+    this.musicBtn = makeButton(this, W - 252, 30, this.musicLabel(), () => this.toggleMusic(), { w: 160, h: 38, size: 10, color: 0x8a5cff });
+
+    // the title theme; it grows fuller the longer you stay on the menu
+    Music.play('menu');
+    Music.setIntensity(0.25);
+    this.time.delayedCall(14000, () => Music.setIntensity(0.55));
+    this.time.delayedCall(30000, () => Music.setIntensity(1));
 
     const touch = this.sys.game.device.input.touch;
     this.add
@@ -187,6 +195,18 @@ export class MenuScene extends Phaser.Scene {
   showLevels(v) {
     this.levelPanel.setVisible(v);
     this.mainButtons.forEach((b) => b.input && (v ? b.disableInteractive() : b.setInteractive()));
+  }
+
+  musicLabel() {
+    return Music.on ? 'MUSIC: ON' : 'MUSIC: OFF';
+  }
+
+  toggleMusic() {
+    Sfx.unlock();
+    const on = !Music.on;
+    Music.setMusicOn(on);
+    Save.setMusicOff(!on);
+    this.musicBtn.label.setText(this.musicLabel());
   }
 
   muteLabel() {

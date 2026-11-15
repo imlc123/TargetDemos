@@ -3,6 +3,8 @@ import { Sfx } from '../systems/Sfx.js';
 import { makeButton } from '../ui/button.js';
 import { heroKey } from '../art/sprites.js';
 import { Hero } from '../systems/Hero.js';
+import { Music } from '../systems/Music.js';
+import { Save } from '../systems/Save.js';
 
 const ACCENTS = { intro: 0x3fe8ff, clear: 0x7bd36a, win: 0xffe066, fail: 0xff3fb4, pause: 0x8a5cff };
 
@@ -58,6 +60,18 @@ export class CardScene extends Phaser.Scene {
         })
         .setOrigin(0.5, 0),
     );
+
+    // the pause card can switch the music on or off
+    if (data.kind === 'pause') {
+      const label = () => (Music.on ? 'MUSIC: ON' : 'MUSIC: OFF');
+      const b = makeButton(this, 0, 112, label(), () => {
+        const on = !Music.on;
+        Music.setMusicOn(on);
+        Save.setMusicOff(!on);
+        b.label.setText(label());
+      }, { w: 200, h: 40, size: 11, color: 0x8a5cff });
+      panel.add(b);
+    }
 
     const n = this.buttons.length;
     const bw = n > 2 ? 200 : 240;

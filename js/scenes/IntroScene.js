@@ -3,6 +3,7 @@ import { buildIntroTextures, ROOM_W, ROOM_H, WINDOW } from '../art/intro.js';
 import { buildIntroPanels, PANEL_W, PANEL_H } from '../art/introPanels.js';
 import { Save } from '../systems/Save.js';
 import { Sfx } from '../systems/Sfx.js';
+import { Music } from '../systems/Music.js';
 import { makeButton } from '../ui/button.js';
 
 const S = 4; // the room is drawn at 240x135 and shown 4x
@@ -24,6 +25,7 @@ export class IntroScene extends Phaser.Scene {
     const W = this.scale.width;
     const H = this.scale.height;
     buildIntroTextures(this);
+    Music.play('intro');
     buildIntroPanels(this);
     this.finished = false;
     this.cameras.main.setBackgroundColor('#000000');
@@ -183,6 +185,7 @@ export class IntroScene extends Phaser.Scene {
     this.at(12700, () => {
       this.swapPanel('cu_window_b', 'CRASH!');
       Sfx.play('crash');
+      Music.cue('crash');
       this.cameras.main.flash(120, 255, 255, 255);
       this.glass.setVisible(true).setAlpha(1);
       this.shards.explode(40, P(WINDOW.x + 38), P(WINDOW.y + 24));
@@ -205,6 +208,7 @@ export class IntroScene extends Phaser.Scene {
       this.panelImg2.setTexture(this.pic('cu_eyes_color'));
       this.tweens.add({ targets: this.panelImg2, alpha: 1, duration: 1300 });
       Sfx.play('chord');
+      Music.cue('bloom');
     });
     this.at(21200, () => this.hidePanel());
 
@@ -233,7 +237,7 @@ export class IntroScene extends Phaser.Scene {
       cam.pan(P(70), P(100), 900, 'Sine.easeInOut');
       this.say('Something is tied to it...', 1800);
     });
-    this.at(25600, () => { this.showPanel('cu_note', { from: -1 }); Sfx.play('pop'); });
+    this.at(25600, () => { this.showPanel('cu_note', { from: -1 }); Sfx.play('pop'); Music.cue('note'); });
     this.at(27900, () => this.hidePanel());
 
     // 7. pick up the slingshot, head for the window

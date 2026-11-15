@@ -71,6 +71,35 @@ Saves from before Reply Row and Podcast Pier existed are moved to the new level 
 
 Progress is saved in your browser. The game still works if storage is blocked; it just won't remember progress.
 
+## Music
+
+The soundtrack is original and fully synthesized in the browser with the Web Audio API, so there are no audio files. It's moody electronic music with one track per place:
+
+| Track | Feel |
+|---|---|
+| Menu: "Look Up" | warm F-minor pads and a slow arpeggio that grows fuller the longer you stay |
+| Intro: "3:47 AM" | a muffled drone, a heartbeat and notification pings; silence at the crash, then a D-major bloom |
+| 1. Hustle District: "Bull Market" | a cold stock-ticker arpeggio over a four-on-the-floor pulse |
+| 2. Aesthetic Avenue: "Golden Hour Filter" | warped, tape-wobbly chillwave chords |
+| 3. Reply Row: "Comment Section" | a tense 3+3+2 "arguing" ostinato and typing clicks |
+| 4. The Scroll: "Doomed" | dark half-time trip-hop under the rain |
+| 5. Podcast Pier: "Long Form" | endless chatter blips that turn into sunset synthwave |
+| 6. The Feed: "Endless Scroll" | a driving boss track with a section for each phase |
+
+**It reacts to the game.** Each level's track starts muffled and sparse. As you free people it opens up: layers fade in, the cold parts fade out, and the "LOOK UP" motif appears. The motif is a five-note rising figure that runs through the whole soundtrack and turns major at the ending. In the boss fight, the shield muffles the music and each phase has its own section. Clearing a block, getting onboarded, a new boss phase, a broken shield and the ending each have their own short musical cue.
+
+**Controls:** the speaker button mutes everything. **MUSIC: ON/OFF** (on the menu and the pause card) turns off only the music. Both settings are saved.
+
+**Writing or changing music:** songs are data in `js/data/music.js`, and the format is explained at the top of that file. Each song has a tempo, one chord per bar and a list of layers (pads, bass, arpeggios, melodies, drums). Each layer gets a 16-step pattern and an intensity range in which it fades in or out. The engine (scheduler, instruments, echo and reverb) is `js/systems/Music.js`.
+
+To hear a song without playing the game, render previews to WAV:
+
+```bash
+node tools/render_music.cjs tools/raw/music
+```
+
+This renders each song locked, half freed and fully freed, plus every cue. It also prints peak and loudness levels, which helps keep tracks balanced.
+
 ## Run it locally
 
 Browsers block JavaScript modules opened straight from `file://`, so serve the folder:
@@ -146,10 +175,10 @@ js/config.js          tuning and settings
 js/scenes/            Boot, Menu, Intro, Create (hero), Game, UI (HUD + touch),
                       Card (pop-ups), Dialogue, Gallery (debug)
 js/entities/          Player, Pebble, Headline, Prop, Boss, NPC + the five NPC types
-js/systems/           Algorithm meter, touch controls, sound, save data, hero, people
+js/systems/           Algorithm meter, touch controls, sound, music, save data, hero, people
 js/art/               art drawn in code (pixels, sprites, portraits, tiles, props, intro)
-js/data/              levels, characters and lines
+js/data/              levels, characters, lines and music
 assets/img/           generated pixel art (portraits, intro, cards, facades, props, ui)
 tools/                gen_art.py + art_manifest.py (Gemini art), remix_portraits.py (extras'
-                      portraits, no API), genmaps.py (maps and checks)
+                      portraits, no API), genmaps.py (maps and checks), render_music.cjs (music previews)
 ```
